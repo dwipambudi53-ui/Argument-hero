@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>ARGUMENT HERO - Misi Menyelamatkan Raja Argumentasi</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS (XLSX) for Exporting Grades -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Teko:wght@600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #050508;
+            font-family: 'Rajdhani', sans-serif;
+            color: #ffffff;
+        }
+
+        .font-pixel {
+            font-family: 'Press Start 2P', cursive;
+        }
+
+        .font-tech {
+            font-family: 'Teko', sans-serif;
+            letter-spacing: 1px;
+        }
+
+        /* Scanline effect for CRT Arcade feel */
+        .scanlines {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 4px;
+            z-index: 10;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* Glow effects */
+        .text-glow-green {
+            text-shadow: 0 0 10px #10B981, 0 0 20px #10B981;
+        }
+        .text-glow-yellow {
+            text-shadow: 0 0 10px #F59E0B, 0 0 20px #F59E0B;
+        }
+        .text-glow-red {
+            text-shadow: 0 0 10px #EF4444, 0 0 20px #EF4444;
+        }
+        .box-glow {
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.4), inset 0 0 15px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Touch Controls Styling */
+        .touch-btn {
+            background: rgba(15, 23, 42, 0.65);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(4px);
+            transition: transform 0.05s, background 0.1s;
+        }
+        .touch-btn:active {
+            transform: scale(0.92);
+            background: rgba(16, 185, 129, 0.5);
+            border-color: #10B981;
+        }
+
+        /* Custom Scrollbar for Quiz and Tables */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.8);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #10B981;
+            border-radius: 3px;
+        }
+
+        /* Animated grid background */
+        .bg-grid {
+            background-image: linear-gradient(to right, rgba(16, 185, 129, 0.1) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(16, 185, 129, 0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .bg-custom-image {
+            background-image: url('https://i.imgur.com/HALDJ2P.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center bg-black relative select-none">
+    
+    <div id="game-container" class="relative w-full h-full max-w-[1280px] max-h-[720px] aspect-video overflow-hidden bg-slate-950 bg-custom-image flex flex-col justify-between shadow-2xl border-0 md:border-2 border-slate-800 rounded-none md:rounded-lg">
+        <div class="scanlines"></div>
+
+        <!-- CANVAS GAME LAYER -->
+        <canvas id="gameCanvas" class="absolute inset-0 w-full h-full z-0"></canvas>
+
+        <!-- ========================================== -->
+        <!-- SCREEN 1: START / MENU UTAMA UI OVERLAY    -->
+        <!-- ========================================== -->
+        <div id="start-menu-screen" class="absolute inset-0 z-20 flex flex-col justify-between p-6 bg-slate-950/75 bg-custom-image backdrop-blur-xs">
+            <!-- Header Banner -->
+            <div class="text-center mt-2 animate-pulse">
+                <span class="inline-block px-4 py-1 text-xs md:text-sm font-pixel bg-emerald-900/60 border border-emerald-500/50 text-emerald-300 rounded-full mb-2">
+                    <i class="fa-solid fa-gamepad mr-2"></i> GAME EDUKASI BROWSER HTML5
+                </span>
+                <h1 class="text-4xl sm:text-6xl md:text-7xl font-bold font-tech tracking-wider text-amber-400 text-glow-yellow uppercase">
+                    ARGUMENT HERO
+                </h1>
+                <p class="text-base sm:text-2xl font-semibold text-emerald-400 text-glow-green tracking-wide">
+                    MISI MENYELAMATKAN RAJA ARGUMENTASI
+                </p>
+            </div>
+
+            <!-- Main Buttons -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 my-auto max-w-lg mx-auto w-full">
+                <button onclick="openPlayerForm()" class="w-full py-4 px-6 rounded-xl font-pixel text-sm sm:text-base bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-900/50 border-b-4 border-emerald-800 transition active:translate-y-1 flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-play text-xl"></i> 🟢 MULAI
+                </button>
+                <button onclick="showModal('instructions-modal')" class="w-full py-4 px-6 rounded-xl font-pixel text-sm sm:text-base bg-sky-600 hover:bg-sky-500 text-white shadow-lg shadow-sky-900/50 border-b-4 border-sky-800 transition active:translate-y-1 flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-book text-xl"></i> 📖 PETUNJUK
+                </button>
+                <button onclick="showModal('scores-modal'); renderScoreTable();" class="w-full py-4 px-6 rounded-xl font-pixel text-sm sm:text-base bg-amber-600 hover:bg-amber-500 text-white shadow-lg shadow-amber-900/50 border-b-4 border-amber-800 transition active:translate-y-1 flex items-center justify-center gap-3">
+                    <i class="fa-solid fa-trophy text-xl"></i> 🏆 NILAI
+                </button>
+            </div>
+
+            <!-- Creator Credit -->
+            <div class="text-center my-2">
+                <p class="text-xs sm:text-sm font-semibold text-slate-300">
+                    Game ini dibuat oleh : <span class="text-amber-400 font-bold">Dwi Harry Pambudi, M.Pd</span>
+                </p>
+                <p class="text-xs sm:text-sm font-semibold text-emerald-400 tracking-wider">
+                    SMK N 2 Songgom
+                </p>
+            </div>
+
+            <!-- Footer / Character Walk Teaser -->
+            <div class="flex items-center justify-between text-xs text-slate-400 border-t border-slate-800 pt-3">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-keyboard text-emerald-400"></i> Kontrol: <span class="text-slate-200">A/D (Jalan), W/S (Bidik), J (Tembak), K (Bom)</span>
+                </div>
+                <div class="hidden sm:block text-slate-500">
+                    Versi 1.0.0 | High-FPS Engine
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODAL: FORM DATA PEMAIN                    -->
+        <!-- ========================================== -->
+        <div id="player-form-modal" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+            <div class="bg-slate-900 border-2 border-emerald-500 rounded-2xl p-6 sm:p-8 w-full max-w-md shadow-2xl box-glow">
+                <h2 class="text-2xl font-tech text-emerald-400 font-bold mb-1 text-center text-glow-green text-3xl">REGISTRASI PAHLAWAN</h2>
+                <p class="text-slate-400 text-sm text-center mb-6">Isi identitas diri untuk memulai misi penyelamatan.</p>
+                
+                <form id="player-info-form" onsubmit="event.preventDefault(); startNewGameSession();" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-pixel text-slate-300 mb-2"><i class="fa-solid fa-user text-emerald-400 mr-1"></i> NAMA LENGKAP</label>
+                        <input type="text" id="player-name" required placeholder="Contoh: Budi Santoso" class="w-full bg-slate-800 border border-slate-700 focus:border-emerald-500 rounded-lg px-4 py-3 text-slate-100 outline-none transition font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-pixel text-slate-300 mb-2"><i class="fa-solid fa-graduation-cap text-emerald-400 mr-1"></i> KELAS</label>
+                        <input type="text" id="player-class" required placeholder="Contoh: XI MIPA 1" class="w-full bg-slate-800 border border-slate-700 focus:border-emerald-500 rounded-lg px-4 py-3 text-slate-100 outline-none transition font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-pixel text-slate-300 mb-2"><i class="fa-solid fa-school text-emerald-400 mr-1"></i> SEKOLAH</label>
+                        <input type="text" id="player-school" required placeholder="Contoh: SMA Negeri 1 Argumentasi" class="w-full bg-slate-800 border border-slate-700 focus:border-emerald-500 rounded-lg px-4 py-3 text-slate-100 outline-none transition font-semibold">
+                    </div>
+
+                    <div class="flex gap-3 pt-4">
+                        <button type="button" onclick="closeModal('player-form-modal')" class="w-1/3 py-3 rounded-xl font-pixel text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 transition">
+                            BATAL
+                        </button>
+                        <button type="submit" class="w-2/3 py-3 rounded-xl font-pixel text-xs bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg border-b-4 border-emerald-800 transition active:translate-y-1">
+                            MULAI BERMAIN <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODAL: PETUNJUK PERMAINAN                  -->
+        <!-- ========================================== -->
+        <div id="instructions-modal" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+            <div class="bg-slate-900 border-2 border-sky-500 rounded-2xl p-6 sm:p-8 w-full max-w-2xl max-h-[85%] flex flex-col shadow-2xl">
+                <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-4">
+                    <h2 class="text-2xl sm:text-3xl font-tech font-bold text-sky-400"><i class="fa-solid fa-book-open mr-2"></i> PETUNJUK PERMAINAN</h2>
+                    <button onclick="closeModal('instructions-modal')" class="text-slate-400 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                
+                <div class="overflow-y-auto pr-2 space-y-4 text-sm text-slate-300 font-sans leading-relaxed">
+                    <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+                        <h3 class="font-pixel text-xs text-amber-400 mb-2"><i class="fa-solid fa-crosshairs"></i> CARA BERMAIN</h3>
+                        <p>Kendalikan prajurit argumentasi menjelajahi 5 Zona Futuristik. **Ingat: Karakter TIDAK BISA MELONCAT.** Gunakan taktik berjalan, membidik ke atas/bawah, menembak, dan melempar bom untuk memusnahkan tentara robot, drone, tank, serta Boss.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700">
+                            <h4 class="font-pixel text-xs text-emerald-400 mb-1"><i class="fa-solid fa-heart"></i> HP & PENILAIAN HEALTH</h4>
+                            <p class="text-xs text-slate-400">Pemain memulai dengan 100 HP. Kena peluru/musuh -10 HP. Kena Boss -25 HP. Mengambil Medkit +20 HP.</p>
+                        </div>
+                        <div class="bg-slate-800/60 p-3 rounded-xl border border-slate-700">
+                            <h4 class="font-pixel text-xs text-amber-400 mb-1"><i class="fa-solid fa-gun"></i> SENJATA & SENAPAN</h4>
+                            <p class="text-xs text-slate-400">Gunakan Pistol standar atau dapatkan Power-Up Machine Gun, Laser, Shotgun, Rocket, & Bom peledak.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+                        <h3 class="font-pixel text-xs text-purple-400 mb-2"><i class="fa-solid fa-laptop-code"></i> TERMINAL DIGITAL & KUIS</h3>
+                        <p class="text-xs text-slate-300">Setiap Level memiliki 10 Terminal Kuis Teks Argumentasi. Ketika menemukan terminal, game akan otomatis PAUSE. Jawablah soal pilihan ganda dengan benar:</p>
+                        <ul class="list-disc list-inside text-xs text-slate-400 mt-2 space-y-1">
+                            <li><strong class="text-emerald-400">Jawaban Benar:</strong> Membuka pintu rintangan / memberikan damage besar ke Boss + Skor 100.</li>
+                            <li><strong class="text-red-400">Jawaban Salah:</strong> HP berkurang -20, Skor -20, dan harus menjawab ulang.</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+                        <h3 class="font-pixel text-xs text-sky-400 mb-2"><i class="fa-solid fa-gamepad"></i> SKOR & SISTEM POIN</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+                            <div class="bg-slate-900 p-2 rounded border border-slate-700">Musuh Kecil: <span class="text-amber-400 font-bold">100</span></div>
+                            <div class="bg-slate-900 p-2 rounded border border-slate-700">Drone/Tank: <span class="text-amber-400 font-bold">150-200</span></div>
+                            <div class="bg-slate-900 p-2 rounded border border-slate-700">Boss Level: <span class="text-amber-400 font-bold">1000</span></div>
+                            <div class="bg-slate-900 p-2 rounded border border-slate-700">Soal Benar: <span class="text-emerald-400 font-bold">+100</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 mt-2 border-t border-slate-800 text-right">
+                    <button onclick="closeModal('instructions-modal')" class="py-2.5 px-6 rounded-xl font-pixel text-xs bg-sky-600 hover:bg-sky-500 text-white shadow-md">
+                        PAHAM & MENGERTI
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- MODAL: REKAP NILAI / REKAP DATA            -->
+        <!-- ========================================== -->
+        <div id="scores-modal" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+            <div class="bg-slate-900 border-2 border-amber-500 rounded-2xl p-6 sm:p-8 w-full max-w-4xl max-h-[85%] flex flex-col shadow-2xl">
+                <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-4">
+                    <h2 class="text-2xl sm:text-3xl font-tech font-bold text-amber-400"><i class="fa-solid fa-trophy mr-2"></i> REKAP NILAI & HISTORI MISI</h2>
+                    <button onclick="closeModal('scores-modal')" class="text-slate-400 hover:text-white text-xl"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <button onclick="exportToExcel()" class="py-2 px-4 rounded-lg font-pixel text-xs bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-2 shadow">
+                        <i class="fa-solid fa-file-excel"></i> Download Excel (.xlsx)
+                    </button>
+                    <button onclick="window.print()" class="py-2 px-4 rounded-lg font-pixel text-xs bg-sky-600 hover:bg-sky-500 text-white flex items-center gap-2 shadow">
+                        <i class="fa-solid fa-print"></i> Cetak Nilai
+                    </button>
+                    <button onclick="clearScoreHistory()" class="py-2 px-4 rounded-lg font-pixel text-xs bg-red-600/80 hover:bg-red-600 text-white flex items-center gap-2 shadow ml-auto">
+                        <i class="fa-solid fa-trash"></i> Hapus Histori
+                    </button>
+                </div>
+
+                <!-- Table -->
+                <div class="overflow-x-auto overflow-y-auto flex-grow border border-slate-800 rounded-xl bg-slate-950/60">
+                    <table class="w-full text-left text-xs sm:text-sm text-slate-300">
+                        <thead class="bg-slate-800 font-pixel text-[10px] text-amber-400 uppercase sticky top-0 border-b border-slate-700">
+                            <tr>
+                                <th class="p-3">Nama</th>
+                                <th class="p-3">Kelas</th>
+                                <th class="p-3">Sekolah</th>
+                                <th class="p-3 text-center">Level</th>
+                                <th class="p-3 text-center">Benar/Salah</th>
+                                <th class="p-3 text-center">Nilai</th>
+                                <th class="p-3 text-center">Grade</th>
+                                <th class="p-3 text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="score-table-body" class="divide-y divide-slate-800">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pt-4 mt-2 border-t border-slate-800 text-right">
+                    <button onclick="closeModal('scores-modal')" class="py-2.5 px-6 rounded-xl font-pixel text-xs bg-slate-800 hover:bg-slate-700 text-slate-200">
+                        TUTUP
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SCREEN 2: GAME HUD / IN-GAME OVERLAY      -->
+        <!-- ========================================== -->
+        <div id="game-hud" class="hidden absolute inset-0 pointer-events-none z-10 flex flex-col justify-between p-3 sm:p-4">
+            <!-- Top Status Bar -->
+            <div class="flex items-start justify-between gap-2">
+                <!-- Left: Player HP & Ammo -->
+                <div class="bg-slate-900/85 backdrop-blur-md border border-slate-700 p-2 sm:p-3 rounded-xl flex flex-col gap-1 w-48 sm:w-64 pointer-events-auto">
+                    <div class="flex justify-between items-center text-xs font-pixel">
+                        <span id="hud-player-name" class="text-amber-400 truncate max-w-[100px]">HERO</span>
+                        <span id="hud-hp-text" class="text-emerald-400 font-bold">100 HP</span>
+                    </div>
+                    <!-- HP Bar -->
+                    <div class="w-full bg-slate-800 h-3 rounded-full overflow-hidden border border-slate-600">
+                        <div id="hud-hp-bar" class="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full w-full transition-all duration-300"></div>
+                    </div>
+                    <!-- Weapon Ammo & Bomb -->
+                    <div class="flex justify-between items-center text-xs font-pixel text-slate-300 mt-1">
+                        <span id="hud-weapon-name" class="text-sky-400"><i class="fa-solid fa-gun mr-1"></i> PISTOL</span>
+                        <span id="hud-bomb-count" class="text-red-400"><i class="fa-solid fa-bomb mr-1"></i> 5</span>
+                    </div>
+                </div>
+
+                <!-- Middle: Level & Mission Objective -->
+                <div class="bg-slate-900/85 backdrop-blur-md border border-slate-700 px-4 py-2 rounded-xl text-center pointer-events-auto">
+                    <div id="hud-level-title" class="font-tech text-xl sm:text-2xl text-amber-400 font-bold leading-none">LEVEL 1: HUTAN ARGUMEN</div>
+                    <div id="hud-level-subtitle" class="text-[10px] sm:text-xs text-slate-400 font-pixel">SOAL: <span id="hud-quiz-progress" class="text-emerald-400">0/10</span></div>
+                </div>
+
+                <!-- Right: Score & Pause -->
+                <div class="flex items-center gap-2 pointer-events-auto">
+                    <div class="bg-slate-900/85 backdrop-blur-md border border-slate-700 px-3 py-2 rounded-xl text-right">
+                        <div class="text-[10px] font-pixel text-slate-400">SKOR</div>
+                        <div id="hud-score" class="font-pixel text-base sm:text-lg text-emerald-400">00000</div>
+                    </div>
+                    <button id="bgm-toggle-btn" onclick="toggleBGMUI()" class="touch-btn w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center text-amber-400 text-lg" title="Toggle Musik BGM">
+                        <i id="bgm-icon" class="fa-solid fa-music"></i>
+                    </button>
+                    <button onclick="togglePauseGame()" class="touch-btn w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center text-white text-lg">
+                        <i class="fa-solid fa-pause"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile On-Screen Virtual Touch Controller -->
+            <div id="virtual-controls" class="pointer-events-auto flex justify-between items-end pb-2 px-1">
+                <!-- D-Pad Left / Right / Aim Up / Aim Down -->
+                <div class="grid grid-cols-3 gap-1 w-36 h-36 sm:w-44 sm:h-44">
+                    <div></div>
+                    <button id="btn-up" class="touch-btn rounded-t-2xl flex items-center justify-center text-xl text-slate-200"><i class="fa-solid fa-caret-up"></i></button>
+                    <div></div>
+
+                    <button id="btn-left" class="touch-btn rounded-l-2xl flex items-center justify-center text-xl text-slate-200"><i class="fa-solid fa-caret-left"></i></button>
+                    <div class="bg-slate-900/40 rounded-lg flex items-center justify-center text-xs text-slate-500 font-pixel">PAD</div>
+                    <button id="btn-right" class="touch-btn rounded-r-2xl flex items-center justify-center text-xl text-slate-200"><i class="fa-solid fa-caret-right"></i></button>
+
+                    <div></div>
+                    <button id="btn-down" class="touch-btn rounded-b-2xl flex items-center justify-center text-xl text-slate-200"><i class="fa-solid fa-caret-down"></i></button>
+                    <div></div>
+                </div>
+
+                <!-- Action Buttons: Shoot & Bomb -->
+                <div class="flex items-center gap-3">
+                    <button id="btn-bomb" class="touch-btn w-16 h-16 sm:w-20 sm:h-20 rounded-full flex flex-col items-center justify-center bg-red-950/60 border-red-500/50 text-red-400 active:bg-red-600">
+                        <i class="fa-solid fa-bomb text-xl"></i>
+                        <span class="text-[9px] font-pixel mt-1">BOM</span>
+                    </button>
+                    <button id="btn-shoot" class="touch-btn w-20 h-20 sm:w-24 sm:h-24 rounded-full flex flex-col items-center justify-center bg-emerald-950/60 border-emerald-500/50 text-emerald-400 active:bg-emerald-600">
+                        <i class="fa-solid fa-gun text-2xl"></i>
+                        <span class="text-[10px] font-pixel mt-1">TEMBAK</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SCREEN 3: QUIZ FULLSCREEN DIALOG           -->
+        <!-- ========================================== -->
+        <div id="quiz-modal" class="hidden absolute inset-0 z-40 flex items-center justify-center p-3 sm:p-6 bg-slate-950/90 backdrop-blur-lg">
+            <div class="bg-slate-900 border-2 border-emerald-500 rounded-2xl p-4 sm:p-6 w-full max-w-3xl flex flex-col justify-between shadow-2xl box-glow max-h-full overflow-y-auto">
+                <!-- Quiz Header -->
+                <div class="flex justify-between items-center border-b border-slate-800 pb-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="px-3 py-1 bg-emerald-900/60 border border-emerald-500 text-emerald-300 font-pixel text-xs rounded-lg">
+                            <i class="fa-solid fa-laptop-code mr-1"></i> TERMINAL DIGITAL
+                        </span>
+                        <span id="quiz-level-indicator" class="text-xs font-pixel text-amber-400">LEVEL 1 - SOAL #1</span>
+                    </div>
+                    <div class="text-xs font-pixel text-slate-400">
+                        HP: <span id="quiz-hp-display" class="text-emerald-400 font-bold">100</span>
+                    </div>
+                </div>
+
+                <!-- Question Text -->
+                <div class="bg-slate-950/80 p-4 rounded-xl border border-slate-800 mb-4">
+                    <p id="quiz-question-text" class="text-sm sm:text-base md:text-lg text-slate-100 font-semibold leading-relaxed">
+                        Loading soal teks argumentasi...
+                    </p>
+                </div>
+
+                <!-- Answer Options A, B, C, D -->
+                <div id="quiz-options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                    <!-- Dynamic Buttons -->
+                </div>
+
+                <!-- Quiz Feedback Bar -->
+                <div id="quiz-feedback-box" class="hidden p-3 rounded-xl text-center text-xs sm:text-sm font-semibold mb-2"></div>
+
+                <!-- Action / Submit -->
+                <div class="text-right border-t border-slate-800 pt-3">
+                    <button id="quiz-submit-btn" disabled onclick="submitQuizAnswer()" class="py-3 px-8 rounded-xl font-pixel text-xs bg-slate-700 text-slate-400 cursor-not-allowed transition">
+                        VERIFIKASI JAWABAN <i class="fa-solid fa-lock ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SCREEN 4: ENDING CUTSCENE & RESULT MODAL   -->
+        <!-- ========================================== -->
+        <div id="cutscene-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-xl">
+            <div class="bg-slate-900 border-2 border-amber-500 rounded-2xl p-6 sm:p-8 w-full max-w-2xl text-center flex flex-col items-center gap-4 box-glow">
+                <div class="text-5xl text-amber-400 animate-bounce">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                
+                <h2 class="text-3xl sm:text-5xl font-tech font-bold text-amber-400 text-glow-yellow">
+                    RAJA ARGUMENTASI BERHASIL DISELAMATKAN!
+                </h2>
+
+                <!-- Dialogue Box -->
+                <div class="bg-slate-950 p-4 sm:p-6 rounded-2xl border border-amber-500/50 w-full text-left relative">
+                    <div class="flex items-center gap-3 mb-2 border-b border-slate-800 pb-2">
+                        <i class="fa-solid fa-crown text-amber-400 text-xl"></i>
+                        <span class="font-pixel text-xs text-amber-300">RAJA ARGUMENTASI BERKATA:</span>
+                    </div>
+                    <p class="text-sm sm:text-base text-slate-200 italic leading-relaxed">
+                        "Terima kasih, Pahlawan! Berkat kemampuanmu memahami struktur, kaidah kebahasaan, dan analisis teks argumentasi, kerajaan ini berhasil diselamatkan dari ancaman kegelapan!"
+                    </p>
+                </div>
+
+                <!-- Summary Stats -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full text-xs font-pixel">
+                    <div class="bg-slate-800 p-3 rounded-xl border border-slate-700">
+                        <div class="text-slate-400 mb-1">NILAI AKHIR</div>
+                        <div id="end-score" class="text-xl text-amber-400">100</div>
+                    </div>
+                    <div class="bg-slate-800 p-3 rounded-xl border border-slate-700">
+                        <div class="text-slate-400 mb-1">GRADE</div>
+                        <div id="end-grade" class="text-xl text-emerald-400">A</div>
+                    </div>
+                    <div class="bg-slate-800 p-3 rounded-xl border border-slate-700">
+                        <div class="text-slate-400 mb-1">BENAR / SALAH</div>
+                        <div id="end-correct" class="text-emerald-400">50/0</div>
+                    </div>
+                    <div class="bg-slate-800 p-3 rounded-xl border border-slate-700">
+                        <div class="text-slate-400 mb-1">STATUS</div>
+                        <div id="end-status" class="text-emerald-400">LULUS</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-3 w-full pt-2">
+                    <button onclick="exportToExcel()" class="flex-1 py-3.5 px-4 rounded-xl font-pixel text-xs bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg border-b-4 border-emerald-800">
+                        <i class="fa-solid fa-file-excel mr-1"></i> DOWNLOAD EXCEL
+                    </button>
+                    <button onclick="restartToMainMenu()" class="flex-1 py-3.5 px-4 rounded-xl font-pixel text-xs bg-sky-600 hover:bg-sky-500 text-white shadow-lg border-b-4 border-sky-800">
+                        <i class="fa-solid fa-house mr-1"></i> MENU UTAMA
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT GAME ENGINE LOGIC               -->
+    <!-- ========================================== -->
+    <script>
+        // Audio Synthesizer Engine using Web Audio API
+        const AudioEngine = {
+            ctx: null,
+            bgm: null,
+            bgmMuted: false,
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (!this.bgm) {
+                    this.bgm = new Audio('https://github.com/dwipambudi53-ui/Argument-hero/raw/refs/heads/main/Original%20Tetris%20theme%20(Tetris%20Soundtrack).mp3');
+                    this.bgm.loop = true;
+                    this.bgm.volume = 0.4;
+                }
+            },
+            playBGM() {
+                this.init();
+                if (!this.bgmMuted && this.bgm) {
+                    this.bgm.play().catch(e => {
+                        console.log('Autoplay blocked until user interaction:', e);
+                    });
+                }
+            },
+            stopBGM() {
+                if (this.bgm) {
+                    this.bgm.pause();
+                }
+            },
+            toggleBGM() {
+                this.init();
+                this.bgmMuted = !this.bgmMuted;
+                if (this.bgm) {
+                    if (this.bgmMuted) {
+                        this.bgm.pause();
+                    } else {
+                        this.bgm.play().catch(e => {});
+                    }
+                }
+                return !this.bgmMuted;
+            },
+            playTone(freq, type = 'sine', duration = 0.1, gainVal = 0.1) {
+                if (!this.ctx) return;
+                try {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch(e) {}
+            },
+            playShoot() {
+                this.init();
+                this.playTone(600, 'square', 0.08, 0.15);
+                setTimeout(() => this.playTone(300, 'sawtooth', 0.05, 0.1), 30);
+            },
+            playExplosion() {
+                this.init();
+                this.playTone(120, 'sawtooth', 0.3, 0.3);
+                this.playTone(60, 'square', 0.4, 0.3);
+            },
+            playPowerup() {
+                this.init();
+                this.playTone(400, 'sine', 0.1, 0.1);
+                setTimeout(() => this.playTone(600, 'sine', 0.1, 0.1), 80);
+                setTimeout(() => this.playTone(800, 'sine', 0.15, 0.1), 160);
+            },
+            playQuizCorrect() {
+                this.init();
+                this.playTone(523.25, 'triangle', 0.1, 0.2); // C5
+                setTimeout(() => this.playTone(659.25, 'triangle', 0.15, 0.2), 100); // E5
+                setTimeout(() => this.playTone(783.99, 'triangle', 0.25, 0.2), 200); // G5
+            },
+            playQuizWrong() {
+                this.init();
+                this.playTone(200, 'sawtooth', 0.2, 0.2);
+                setTimeout(() => this.playTone(150, 'sawtooth', 0.3, 0.2), 150);
+            }
+        };
+
+        const QUESTION_BANK = {
+            1: [ // LEVEL 1: Dasar Teks Argumentasi
+                { q: "Apa tujuan utama dari teks argumentasi?", options: ["A. Menghibur pembaca dengan cerita fiktif", "B. Meyakinkan pembaca agar menerima pendapat penulis", "C. Menjelaskan langkah-langkah membuat sesuatu", "D. Menggambarkan pemandangan secara indah"], correct: 1 },
+                { q: "Manakah yang merupakan ciri utama teks argumentasi?", options: ["A. Berisi fakta, alasan logis, dan bukti kuat", "B. Menggunakan gaya bahasa kiasan dan sajak", "C. Memiliki alur konflik dan penyelesaian tokoh", "D. Selalu berbentuk dialog antar dua orang"], correct: 0 },
+                { q: "Pengertian teks argumentasi adalah teks yang berisi...", options: ["A. Pandangan/pendapat yang disertai alasan rasional", "B. Karangan imajinatif tanpa fakta pendukung", "C. Laporan berita peristiwa sehari-hari", "D. Urutan resep masakan tradisional"], correct: 0 },
+                { q: "Data statistik dan bukti empiris dalam teks argumentasi berfungsi untuk...", options: ["A. Memperpanjang paragraf agar tebal", "B. Memperkuat gagasan/argumen penulis", "C. Mengalihkan perhatian dari topik utama", "D. Menghiasi estetika penulisan"], correct: 1 },
+                { q: "Argumen yang baik harus bersifat obyektif, artinya...", options: ["A. Berdasarkan selera pribadi penulis", "B. Mengikuti emosi dan kehendak pembaca", "C. Berdasarkan kebenaran fakta yang relevan", "D. Menggunakan asumsi tanpa verifikasi"], correct: 2 },
+                { q: "Karakteristik paragraf argumentasi berbeda dari narasi karena argumentasi tidak fokus pada...", options: ["A. Gagasan utama", "B. Kronologi alur cerita tokoh", "C. Pembuktian tesis", "D. Penalaran logis"], correct: 1 },
+                { q: "Syarat utama tesis dalam teks argumentasi adalah...", options: ["A. Harus dapat diperdebatkan dan diuji kebenarannya", "B. Harus berupa kalimat tanya yang panjang", "C. Harus berisi ungkapan emosional", "D. Tidak memerlukan alasan pendukung"], correct: 0 },
+                { q: "Mengapa teks argumentasi memerlukan referensi yang kredibel?", options: ["A. Agar jumlah halaman bertambah", "B. Agar opini tidak dianggap sekadar asumsi belaka", "C. Agar pembaca merasa bingung", "D. Agar tulisan terlihat rumit"], correct: 1 },
+                { q: "Manakah yang BUKAN merupakan fungsi teks argumentasi dalam kehidupan?", options: ["A. Mendorong pengambilan keputusan berbasis fakta", "B. Memuji secara berlebihan tanpa bukti factual", "C. Mengkritik kebijakan dengan sudut pandang analitis", "D. Mengedukasi publik mengenai isu penting"], correct: 1 },
+                { q: "Dalam teks argumentasi, hubungan antara klaim dan bukti harus bersifat...", options: ["A. Acak", "B. Koheren dan logis", "C. Puitis", "D. Berlawanan"], correct: 1 }
+            ],
+            2: [ // LEVEL 2: Struktur Teks Argumentasi
+                { q: "Urutan struktur teks argumentasi yang tepat adalah...", options: ["A. Pendahuluan - Body - Penutup (Penegasan Ulang)", "B. Tesis - Komplikasi - Resolusi", "C. Orientasi - Orientasi ulang - Koda", "D. Pernyataan umum - Deretan penjelas - Penutup"], correct: 0 },
+                { q: "Bagian pendahuluan (orientasi/tesis) pada teks argumentasi berisi...", options: ["A. Kesimpulan akhir seluruh pembahasan", "B. Pengenalan isu dan posisi/pandangan awal penulis", "C. Rincian data lapangan lengkap", "D. Ucapan terima kasih kepada narasumber"], correct: 1 },
+                { q: "Bagian tubuh argumentasi (tubuh argumen) berfungsi untuk...", options: ["A. Menyampaikan bukti, alasan, dan analisis penjelas", "B. Menyimpulkan ide pokok dalam satu kalimat singkat", "C. Mengajukan pertanyaan terbuka tanpa jawaban", "D. Menguraikan biografi singkat penulis"], correct: 0 },
+                { q: "Penegasan ulang (kesimpulan) dalam teks argumentasi berada di...", options: ["A. Awal paragraf pertama", "B. Akhir teks sebagai penguat pandangan", "C. Tepat di pertengahan teks", "D. Lampiran terpisah"], correct: 1 },
+                { q: "Di manakah letak tesis umum biasanya ditemukan?", options: ["A. Bagian Pendahuluan", "B. Bagian Kesimpulan", "C. Di luar paragraf utama", "D. Di catatan kaki"], correct: 0 },
+                { q: "Satu paragraf argumen yang baik setidaknya terdiri atas...", options: ["A. Gagasan utama dan beberapa kalimat pengembang berfakta", "B. Hanya satu kalimat tanpa penjelas", "C. Kumpulan kata-kata emosional saja", "D. Dialog antar karakter"], correct: 0 },
+                { q: "Penegasan ulang sering kali diakhiri dengan...", options: ["A. Solusi, imbauan, atau rekomendasi ringkas", "B. Pertanyaan baru yang membingungkan", "C. Cerita dongeng lama", "D. Daftar tabel angka murni"], correct: 0 },
+                { q: "Jika sebuah teks argumentasi tidak memiliki bagian pendahuluan yang jelas, akibatnya adalah...", options: ["A. Teks menjadi lebih mudah dipahami", "B. Pembaca kesulitan mengetahui isu dan tesis utama", "C. Teks otomatis menjadi puisi", "D. Data di tubuh teks hilang"], correct: 1 },
+                { q: "Fungsi paragraf transisi antar-argumen dalam struktur adalah...", options: ["A. Menghubungkan alur logika antarpoin argumen", "B. Memperpanjang baris tulisan", "C. Mengubah topik secara mendadak", "D. Menghapus gagasan sebelumnya"], correct: 0 },
+                { q: "Ciri penutup yang kuat pada teks argumentasi adalah...", options: ["A. Merangkum poin utama serta mempertegas posisi tesis", "B. Meminta maaf kepada pembaca", "C. Menampilkan argumentasi baru yang kontradiktif", "D. Mengutip lirik lagu"], correct: 0 }
+            ],
+            3: [ // LEVEL 3: Kaidah Kebahasaan Teks Argumentasi
+                { q: "Kata penghubung (konjungsi) kausalitas yang sering digunakan adalah...", options: ["A. Karena, sebab, oleh karena itu", "B. Dan, serta, lagipula", "C. Atau, maupun, tetapi", "D. Seandainya, umpama, jikalau"], correct: 0 },
+                { q: "Manakah kalimat yang menggunakan konjungsi pertentangan?", options: ["A. Teknologi berkembang pesat, namun literasi digital masih rendah.", "B. Ia belajar rajin sehingga meraih juara.", "C. Budi dan Ani pergi bersama.", "D. Jika hujan turun, kita membawa payung."], correct: 0 },
+                { q: "Apa perbedaan utama antara FAKTA dan OPINI?", options: ["A. Fakta dapat dibuktikan kebenarannya; Opini adalah pendapat subjektif", "B. Fakta bersifat ragu-ragu; Opini pasti benar", "C. Fakta selalu berupa kalimat tanya; Opini berupa angka", "D. Tidak ada perbedaan di antara keduanya"], correct: 0 },
+                { q: "Contoh kalimat FAKTA dalam teks argumentasi adalah...", options: ["A. Indonesia memiliki luas wilayah laut lebih dari 6 juta km².", "B. Menurut saya, udara pantai adalah udara paling sehat.", "C. Seharusnya pemerintah membangun lebih banyak taman.", "D. Mungkin esok hari akan turun hujan lebat."], correct: 0 },
+                { q: "Manakah di bawah ini yang merupakan kalimat OPINI?", options: ["A. Candi Borobudur terletak di Kabupaten Magelang, Jawa Tengah.", "B. Pembelajaran tatap muka terasa jauh lebih menyenangkan daripada daring.", "C. Air mendidih pada suhu 100 derajat Celsius pada tekanan standar.", "D. Jakarta adalah ibu kota negara Indonesia saat ini."], correct: 1 },
+                { q: "Penggunaan istilah teknis/ilmiah dalam teks argumentasi bertujuan untuk...", options: ["A. Pamer kepandaian penulis", "B. Memperjelas bidang kajian yang dibahas secara spesifik", "C. Membingungkan pembaca awam", "D. Mengganti kata kerja umum"], correct: 1 },
+                { q: "Kalimat persuasif dalam argumen ditandai dengan kata-kata seperti...", options: ["A. Sebaiknya, hendaknya, perlu kita lakukan", "B. Dulu, pernah, kemari", "C. Siapa, apa, di mana", "D. Merah, biru, hijau"], correct: 0 },
+                { q: "Kata denotatif lebih diutamakan dalam teks argumentasi daripada kata konotatif karena...", options: ["A. Denotatif memiliki makna lugas dan tidak bermakna ganda", "B. Denotatif bersifat puitis dan emosional", "C. Denotatif hanya digunakan dalam cerpen", "D. Denotatif lebih sukar dimengerti"], correct: 0 },
+                { q: "Verba mental yang biasa ditemukan dalam argumen adalah...", options: ["A. Berpikir, mempercayai, berpendapat", "B. Berlari, melompat, menendang", "C. Memasak, memotong, mencuci", "D. Terjatuh, terbentur, terbang"], correct: 0 },
+                { q: "Konjungsi intrakalimat 'sehingga' digunakan untuk menyatakan hubungan...", options: ["A. Akibat / hasil", "B. Pemilihan", "C. Pengandaian", "D. Pertentangan"], correct: 0 }
+            ],
+            4: [ // LEVEL 4: Analisis Teks Argumentasi
+                { q: "Bacalah kutipan: 'Penggunaan plastik sekali pakai mencemari samudra. Data menunjukkan 8 juta ton plastik masuk ke laut tiap tahun. Oleh sebab itu, substitusi kantong ramah lingkungan sangat mendesak.' Argumen utama kalimat tersebut adalah...", options: ["A. Samudra sangat luas", "B. Plastik itu bagus", "C. Pentingnya substitusi kantong ramah lingkungan karena pencemaran laut", "D. Lautan tidak memerlukan perlindungan"], correct: 2 },
+                { q: "Manakah kalimat pendukung yang paling relevan untuk klaim: 'Membaca buku meningkatkan kapasitas kognitif seseorang'?", options: ["A. Buku dapat dibeli di toko kelontong terdekat", "B. Studi neurosains membuktikan membaca aktif melatih koneksi sel otak", "C. Warna sampul buku sangat bervariasi", "D. Banyak orang memilih menonton TV di malam hari"], correct: 1 },
+                { q: "Tentukan mana yang merupakan FAKTA pendukung isu energi terbarukan:", options: ["A. Menurut pandangan saya, panel surya terlihat indah di atap", "B. Biaya produksi energi surya turun sebesar 85% dalam dekade terakhir", "C. Semua orang pasti menyukai pembangkit listrik tenaga angin", "D. Mungkin suatu hari nanti energi nuklir bebas risiko"], correct: 1 },
+                { q: "Analisis kekeliruan logika (fallacy): 'Jika kita tidak melarang HP di sekolah, seluruh siswa akan gagal ujian!' Jenis kekeliruan ini adalah...", options: ["A. Generalisasi berlebihan / Beban pembuktian", "B. Penalarannya berdasar fakta akurat", "C. Argumen berbasis data ilmiah", "D. Tesis yang seimbang"], correct: 0 },
+                { q: "Dalam menganalisis sebuah artikel argumentasi, langkah awal yang harus dilakukan adalah...", options: ["A. Mengkritik tata letak gambar", "B. Mengidentifikasi isu utama dan tesis penulis", "C. Membilang jumlah halaman", "D. Menghafal seluruh nama tokoh"], correct: 1 },
+                { q: "Ciri kalimat pendukung yang LEMAH dalam teks argumentasi adalah...", options: ["A. Menggunakan statistik dari lembaga terpercaya", "B. Hanya mendasarkan pada asumsi atau selera pribadi tanpa bukti", "C. Mengutip riset ilmiah bereputasi", "D. Menyajikan logika sebab-akibat yang runut"], correct: 1 },
+                { q: "Bacalah: 'Sampah makanan menyumbang emisi gas rumah kaca. Setiap kilogram sampah makanan melepaskan metana.' Kalimat kedua berfungsi sebagai...", options: ["A. Tesis utama", "B. Kalimat pendukung berisi alasan ilmiah/fakta", "C. Kesimpulan akhir", "D. Kalimat penutup persuasif"], correct: 1 },
+                { q: "Mengapa sebuah argumen perlu mengantisipasi pandangan kontra (counter-argument)?", options: ["A. Untuk memperkuat kredibilitas dan menunjukkan kedalaman analisis", "B. Agar tulisan menjadi membingungkan", "C. Karena penulis tidak yakin dengan pendapatnya", "D. Agar pembaca memilih pandangan lawan"], correct: 0 },
+                { q: "Kalimat yang merupakan ungkapan SIKAP PENULIS dalam analisis argumen adalah...", options: ["A. 'Kami secara tegas menolak wacana pengerukan pasir laut.'", "B. 'Pasir terletak di pesisir pantai.'", "C. 'Laut mengandung air asin.'", "D. 'Ikan berenang menggunakan sirip.'"], correct: 0 },
+                { q: "Metode penalaran dari fakta-fakta khusus menuju kesimpulan umum disebut penalaran...", options: ["A. Induktif", "B. Deduktif", "C. Komparatif", "D. Naratif"], correct: 0 }
+            ],
+            5: [ // LEVEL 5: Benteng Raja Argumentasi (Boss Fortress)
+                { q: "[SOAL BENTENG 1] Apakah hubungan logis yang tepat antara tesis, argumen, dan kesimpulan?", options: ["A. Tesis diajukan -> Argumen membuktikan dengan data -> Kesimpulan mempertegas tesis", "B. Tesis diubah di akhir -> Argumen menyanggah tesis -> Kesimpulan menghapus data", "C. Kesimpulan diajukan di awal -> Tesis menyanggah -> Argumen diabaikan", "D. Semuanya berdiri sendiri tanpa keterkaitan"], correct: 0 },
+                { q: "[SOAL BENTENG 2] Analisis teks: 'Transportasi publik mengurangi kemacetan dan emisi. Namun, kualitas armada harus ditingkatkan agar warga mau beralih.' Makna kalimat tersebut adalah...", options: ["A. Transportasi publik harus dihapuskan", "B. Beralih ke transportasi publik butuh peningkatan kualitas armada", "C. Kemacetan tidak bisa diatasi sama sekali", "D. Emisi gas tidak berbahaya"], correct: 1 },
+                { q: "[SOAL BENTENG 3] Manakah syarat argumentasi yang VALID secara penalaran deduktif?", options: ["A. Premis Mayor Benar + Premis Minor Benar = Kesimpulan Sah", "B. Premis Salah + Data Palsu = Kesimpulan Tepat", "C. Asumsi + Opini = Pembuktian Mutlak", "D. Tanpa premis sama sekali"], correct: 0 },
+                { q: "[SOAL BENTENG 4] Bagaimana cara menguji keabsahan fakta dalam argumen?", options: ["A. Memverifikasi dengan sumber data resmi dan riset terpercaya", "B. Meminta pendapat teman tanpa bukti", "C. Melihat banyaknya jumlah suka di media sosial", "D. Mengandalkan firasat belaka"], correct: 0 },
+                { q: "[SOAL BENTENG 5] Kriteria tesis yang kuat dalam isu sosial adalah...", options: ["A. Spesifik, relevan, memiliki dasar argumen kuat, serta dapat diperdebatkan", "B. Bersifat sangat umum dan disetujui semua orang tanpa perlu bukti", "C. Berupa puisi pendek", "D. Hanya berupa pertanyaan retoris"], correct: 0 },
+                { q: "[SOAL BENTENG 6] Kalimat manakah yang menunjukkan sanggahan rasional terhadap kontra-argumen?", options: ["A. 'Meskipun biaya awal EBT tinggi, efisiensi jangka panjangnya jauh lebih hemat dan ramah lingkungan.'", "B. 'Pendapat Anda salah total karena saya tidak menyukainya.'", "C. 'Jangan dengarkan mereka yang berbeda pendapat.'", "D. 'Tidak ada gunanya berdiskusi lebih lanjut.'"], correct: 0 },
+                { q: "[SOAL BENTENG 7] Ciri paragraf argumentasi yang memiliki kohesi dan koherensi tinggi adalah...", options: ["A. Kalimat saling berhubungan rapat secara makna dan terikat konjungsi yang tepat", "B. Setiap kalimat membahas topik yang berbeda-beda", "C. Menggunakan banyak kata kiasan tanpa tujuan jelas", "D. Paragraf dibuat sepanjang mungkin tanpa tanda baca"], correct: 0 },
+                { q: "[SOAL BENTENG 8] Manakah contoh inferensi (kesimpulan implisit) yang benar dari fakta pencemaran udara?", options: ["A. Diperlukan regulasi emisi industri yang lebih ketat demi kesehatan publik", "B. Udara bersih tidak terlalu penting bagi manusia", "C. Industri tidak perlu memikirkan limbah", "D. Masker adalah satu-satunya solusi permanen"], correct: 0 },
+                { q: "[SOAL BENTENG 9] Konjungsi antarkalimat 'Oleh karena itu' berfungsi untuk menyatakan...", options: ["A. Kesimpulan / akibat dari pernyataan kalimat sebelumnya", "B. Perbandingan dua hal yang setara", "C. Pertentangan mendasar", "D. Waktu kejadian berselang"], correct: 0 },
+                { q: "[SOAL BENTENG 10] Apa senjata utama seorang pahlawan argumentasi dalam memenangkan debat?", options: ["A. Kebenaran fakta, logika yang runtut, dan penyampaian yang santun", "B. Suara keras dan emosi yang meluap-luap", "C. Mengabaikan data lawan secara paksa", "D. Menggunakan kata-kata kasar"], correct: 0 }
+            ]
+        };
+
+        const GameState = {
+            playerName: "Hero",
+            playerClass: "XI-1",
+            playerSchool: "SMA 1",
+            currentLevel: 1,
+            hp: 100,
+            score: 0,
+            correctCount: 0,
+            wrongCount: 0,
+            bombs: 5,
+            weapon: "PISTOL", // PISTOL, MACHINEGUN, LASER, SHOTGUN, ROCKET
+            startTime: 0,
+            gameTime: 0,
+            isPaused: false,
+            isPlaying: false,
+            activeQuizIndex: 0,
+            solvedTerminals: [],
+            selectedOption: null,
+            history: []
+        };
+
+        // Load saved scores from LocalStorage
+        function loadScoresFromStorage() {
+            try {
+                const data = localStorage.getItem('argument_hero_scores');
+                if (data) GameState.history = JSON.parse(data);
+            } catch(e) { GameState.history = []; }
+        }
+        function saveScoreToStorage(record) {
+            GameState.history.unshift(record);
+            try {
+                localStorage.setItem('argument_hero_scores', JSON.stringify(GameState.history));
+            } catch(e) {}
+        }
+        loadScoresFromStorage();
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Key states
+        const keys = { left: false, right: false, up: false, down: false, shoot: false, bomb: false };
+
+        // Attach Controls
+        window.addEventListener('keydown', (e) => {
+            if (!GameState.isPlaying || GameState.isPaused) return;
+            if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.left = true;
+            if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.right = true;
+            if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.up = true;
+            if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.down = true;
+            if (e.code === 'KeyJ' || e.code === 'Space') fireWeapon();
+            if (e.code === 'KeyK') throwBomb();
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.left = false;
+            if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.right = false;
+            if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.up = false;
+            if (e.code === 'KeyS' || e.code === 'ArrowDown') keys.down = false;
+        });
+
+        // Touch Control Binding
+        function setupTouchBtn(id, keyName) {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            btn.addEventListener('touchstart', (e) => { e.preventDefault(); keys[keyName] = true; if(keyName==='shoot') fireWeapon(); if(keyName==='bomb') throwBomb(); });
+            btn.addEventListener('touchend', (e) => { e.preventDefault(); keys[keyName] = false; });
+            btn.addEventListener('mousedown', (e) => { keys[keyName] = true; if(keyName==='shoot') fireWeapon(); if(keyName==='bomb') throwBomb(); });
+            btn.addEventListener('mouseup', (e) => { keys[keyName] = false; });
+        }
+        setupTouchBtn('btn-left', 'left');
+        setupTouchBtn('btn-right', 'right');
+        setupTouchBtn('btn-up', 'up');
+        setupTouchBtn('btn-down', 'down');
+
+        let cameraX = 0;
+        let worldWidth = 3500;
+
+        const Hero = {
+            x: 100,
+            y: 450,
+            w: 40,
+            h: 60,
+            vx: 0,
+            speed: 4.5,
+            dir: 1, // 1: Right, -1: Left
+            aimDir: 'straight', // straight, up, down
+            animFrame: 0,
+            animTimer: 0,
+            isHit: false,
+            hitTimer: 0
+        };
+
+        let bullets = [];
+        let bombs = [];
+        let particles = [];
+        let enemies = [];
+        let terminals = [];
+        let pickups = [];
+
+        const bgImg = new Image();
+        bgImg.src = 'https://i.imgur.com/HALDJ2P.png';
+        let bgImgLoaded = false;
+        bgImg.onload = function() { bgImgLoaded = true; };
+        bgImg.onerror = function() { bgImgLoaded = false; };
+
+        // Level Config Themes
+        const LEVEL_THEMES = {
+            1: { name: "HUTAN ARGUMEN", bg1: "#062016", bg2: "#0d3826", ground: "#165238" },
+            2: { name: "KOTA HANCUR", bg1: "#1e1b4b", bg2: "#311b92", ground: "#334155" },
+            3: { name: "LABORATORIUM DIGITAL", bg1: "#022c22", bg2: "#064e3b", ground: "#0f766e" },
+            4: { name: "MARKAS MUSUH", bg1: "#450a0a", bg2: "#7f1d1d", ground: "#991b1b" },
+            5: { name: "BENTENG RAJA ARGUMENTASI", bg1: "#3b0764", bg2: "#581c87", ground: "#6b21a8" }
+        };
+
+        function initLevelEntities(lvl) {
+            bullets = [];
+            bombs = [];
+            particles = [];
+            enemies = [];
+            terminals = [];
+            pickups = [];
+            Hero.x = 100;
+            cameraX = 0;
+            GameState.solvedTerminals = [];
+
+            const groundY = canvas.height - 120;
+            Hero.y = groundY - Hero.h;
+
+            // Generate 10 Quiz Terminals along the level map
+            const spacing = (worldWidth - 600) / 10;
+            for (let i = 0; i < 10; i++) {
+                terminals.push({
+                    id: i,
+                    x: 400 + i * spacing,
+                    y: groundY - 70,
+                    w: 50,
+                    h: 70,
+                    solved: false
+                });
+            }
+
+            // Spawn Enemies between terminals
+            for (let i = 0; i < 18; i++) {
+                const type = (i % 4 === 0) ? 'drone' : ((i % 5 === 0) ? 'tank' : 'soldier');
+                enemies.push({
+                    id: i,
+                    type: type,
+                    x: 600 + i * 150 + Math.random() * 50,
+                    y: (type === 'drone') ? groundY - 160 - Math.random() * 60 : groundY - (type === 'tank' ? 70 : 50),
+                    w: type === 'tank' ? 80 : 40,
+                    h: type === 'tank' ? 50 : 50,
+                    hp: type === 'tank' ? 120 : (type === 'drone' ? 40 : 30),
+                    maxHp: type === 'tank' ? 120 : (type === 'drone' ? 40 : 30),
+                    dir: -1,
+                    shootTimer: Math.random() * 100
+                });
+            }
+
+            // Level 5 Boss Spawn
+            if (lvl === 5) {
+                enemies.push({
+                    id: 'BOSS',
+                    type: 'boss',
+                    x: worldWidth - 300,
+                    y: groundY - 140,
+                    w: 160,
+                    h: 140,
+                    hp: 1500,
+                    maxHp: 1500,
+                    dir: -1,
+                    shootTimer: 0
+                });
+            }
+
+            updateHUD();
+        }
+
+        function fireWeapon() {
+            if (!GameState.isPlaying || GameState.isPaused) return;
+
+            AudioEngine.playShoot();
+
+            let vx = Hero.dir * 14;
+            let vy = 0;
+            if (keys.up) vy = -10;
+            if (keys.down) vy = 10;
+
+            const startX = Hero.dir === 1 ? Hero.x + Hero.w : Hero.x;
+            const startY = Hero.y + Hero.h / 3;
+
+            if (GameState.weapon === 'PISTOL') {
+                bullets.push({ x: startX, y: startY, vx, vy, type: 'hero', damage: 15, color: '#FBBF24', radius: 4 });
+            } else if (GameState.weapon === 'MACHINEGUN') {
+                bullets.push({ x: startX, y: startY, vx: vx * 1.2, vy: vy + (Math.random() - 0.5) * 2, type: 'hero', damage: 20, color: '#38BDF8', radius: 5 });
+            } else if (GameState.weapon === 'LASER') {
+                bullets.push({ x: startX, y: startY, vx: vx * 1.8, vy, type: 'hero', damage: 35, color: '#10B981', radius: 8 });
+            } else if (GameState.weapon === 'SHOTGUN') {
+                for (let i = -2; i <= 2; i++) {
+                    bullets.push({ x: startX, y: startY, vx, vy: vy + i * 2, type: 'hero', damage: 12, color: '#F59E0B', radius: 4 });
+                }
+            } else if (GameState.weapon === 'ROCKET') {
+                bullets.push({ x: startX, y: startY, vx: vx * 0.9, vy, type: 'hero', damage: 80, color: '#EF4444', radius: 9, isRocket: true });
+            }
+        }
+
+        function throwBomb() {
+            if (!GameState.isPlaying || GameState.isPaused || GameState.bombs <= 0) return;
+            GameState.bombs--;
+            updateHUD();
+            AudioEngine.playShoot();
+
+            bombs.push({
+                x: Hero.x + Hero.w / 2,
+                y: Hero.y,
+                vx: Hero.dir * 8,
+                vy: -8,
+                radius: 8
+            });
+        }
+
+        function createExplosion(x, y, color = '#F59E0B', count = 15) {
+            AudioEngine.playExplosion();
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x, y,
+                    vx: (Math.random() - 0.5) * 10,
+                    vy: (Math.random() - 0.5) * 10,
+                    radius: Math.random() * 5 + 2,
+                    color: color,
+                    life: 1.0
+                });
+            }
+        }
+
+        function updatePhysics() {
+            if (!GameState.isPlaying || GameState.isPaused) return;
+
+            const groundY = canvas.height - 120;
+
+            // Hero Horizontal Movement (NO JUMP as per spec)
+            Hero.vx = 0;
+            if (keys.left) { Hero.vx = -Hero.speed; Hero.dir = -1; }
+            if (keys.right) { Hero.vx = Hero.speed; Hero.dir = 1; }
+
+            Hero.x += Hero.vx;
+            Hero.x = Math.max(0, Math.min(worldWidth - Hero.w, Hero.x));
+            Hero.y = groundY - Hero.h;
+
+            // Camera Tracking
+            cameraX = Hero.x - canvas.width / 3;
+            cameraX = Math.max(0, Math.min(worldWidth - canvas.width, cameraX));
+
+            // Animation counter
+            if (Hero.vx !== 0) {
+                Hero.animTimer++;
+                if (Hero.animTimer % 8 === 0) Hero.animFrame = (Hero.animFrame + 1) % 4;
+            } else {
+                Hero.animFrame = 0;
+            }
+
+            // Hit Invincibility
+            if (Hero.isHit) {
+                Hero.hitTimer--;
+                if (Hero.hitTimer <= 0) Hero.isHit = false;
+            }
+
+            // Update Hero Bullets
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                const b = bullets[i];
+                b.x += b.vx;
+                b.y += b.vy;
+
+                // Off-screen check
+                if (b.x < cameraX - 100 || b.x > cameraX + canvas.width + 100 || b.y < 0 || b.y > canvas.height) {
+                    bullets.splice(i, 1);
+                    continue;
+                }
+
+                // Hit Enemies
+                if (b.type === 'hero') {
+                    for (let j = enemies.length - 1; j >= 0; j--) {
+                        const e = enemies[j];
+                        if (b.x > e.x && b.x < e.x + e.w && b.y > e.y && b.y < e.y + e.h) {
+                            e.hp -= b.damage;
+                            createExplosion(b.x, b.y, b.color, 5);
+                            bullets.splice(i, 1);
+
+                            if (e.hp <= 0) {
+                                createExplosion(e.x + e.w / 2, e.y + e.h / 2, '#EF4444', 20);
+                                const pts = e.type === 'boss' ? 1000 : (e.type === 'tank' ? 200 : (e.type === 'drone' ? 150 : 100));
+                                GameState.score += pts;
+                                
+                                // Random Medkit/Ammo drop
+                                if (Math.random() < 0.3) {
+                                    pickups.push({
+                                        x: e.x + e.w/2,
+                                        y: groundY - 30,
+                                        type: Math.random() < 0.5 ? 'medkit' : 'ammo'
+                                    });
+                                }
+
+                                enemies.splice(j, 1);
+                                updateHUD();
+                            }
+                            break;
+                        }
+                    }
+                } else if (b.type === 'enemy') {
+                    // Enemy Bullet hits Hero
+                    if (!Hero.isHit && b.x > Hero.x && b.x < Hero.x + Hero.w && b.y > Hero.y && b.y < Hero.y + Hero.h) {
+                        applyDamageToHero(10);
+                        bullets.splice(i, 1);
+                    }
+                }
+            }
+
+            // Update Bombs
+            for (let i = bombs.length - 1; i >= 0; i--) {
+                const bm = bombs[i];
+                bm.x += bm.vx;
+                bm.y += bm.vy;
+                bm.vy += 0.4; // Gravity
+
+                if (bm.y >= groundY - 10) {
+                    createExplosion(bm.x, bm.y, '#F59E0B', 30);
+                    // Area Damage
+                    enemies.forEach(e => {
+                        const dist = Math.hypot((e.x + e.w/2) - bm.x, (e.y + e.h/2) - bm.y);
+                        if (dist < 120) {
+                            e.hp -= 120;
+                        }
+                    });
+                    bombs.splice(i, 1);
+                }
+            }
+
+            // Update Pickups
+            for (let i = pickups.length - 1; i >= 0; i--) {
+                const p = pickups[i];
+                if (Hero.x < p.x + 30 && Hero.x + Hero.w > p.x && Hero.y < p.y + 30 && Hero.y + Hero.h > p.y) {
+                    AudioEngine.playPowerup();
+                    if (p.type === 'medkit') {
+                        GameState.hp = Math.min(100, GameState.hp + 20);
+                    } else if (p.type === 'ammo') {
+                        const wps = ['MACHINEGUN', 'LASER', 'SHOTGUN', 'ROCKET'];
+                        GameState.weapon = wps[Math.floor(Math.random() * wps.length)];
+                        GameState.bombs += 2;
+                    }
+                    updateHUD();
+                    pickups.splice(i, 1);
+                }
+            }
+
+            // Update Enemies AI
+            enemies.forEach(e => {
+                if (e.type === 'soldier') {
+                    e.x += e.dir * 1.2;
+                    if (e.x < Hero.x - 400 || e.x > Hero.x + 400) e.dir *= -1;
+                } else if (e.type === 'drone') {
+                    e.x += Math.sin(Date.now() / 300) * 2;
+                }
+
+                // Enemy Shoot AI
+                e.shootTimer++;
+                if (e.shootTimer > 120) {
+                    e.shootTimer = 0;
+                    if (Math.abs(e.x - Hero.x) < 500) {
+                        const angle = Math.atan2((Hero.y + 20) - e.y, Hero.x - e.x);
+                        bullets.push({
+                            x: e.x + e.w / 2,
+                            y: e.y + e.h / 2,
+                            vx: Math.cos(angle) * 7,
+                            vy: Math.sin(angle) * 7,
+                            type: 'enemy',
+                            damage: 10,
+                            color: '#EF4444',
+                            radius: 5
+                        });
+                    }
+                }
+
+                // Contact Damage
+                if (!Hero.isHit && Hero.x < e.x + e.w && Hero.x + Hero.w > e.x && Hero.y < e.y + e.h && Hero.y + Hero.h > e.y) {
+                    applyDamageToHero(e.type === 'boss' ? 25 : 10);
+                }
+            });
+
+            // Update Terminals & Quiz Checkpoints
+            terminals.forEach(t => {
+                if (!t.solved && Math.abs(Hero.x - t.x) < 30) {
+                    triggerQuizModal(t.id);
+                }
+            });
+
+            // Particles Life
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const pt = particles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.life -= 0.03;
+                if (pt.life <= 0) particles.splice(i, 1);
+            }
+        }
+
+        function applyDamageToHero(amount) {
+            GameState.hp -= amount;
+            Hero.isHit = true;
+            Hero.hitTimer = 40;
+            updateHUD();
+
+            if (GameState.hp <= 0) {
+                GameState.hp = 0;
+                alert("HERO GUGUR DALAM MISI! Mengulang level...");
+                initLevelEntities(GameState.currentLevel);
+                GameState.hp = 100;
+                updateHUD();
+            }
+        }
+
+        function renderCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const theme = LEVEL_THEMES[GameState.currentLevel] || LEVEL_THEMES[1];
+            const groundY = canvas.height - 120;
+
+            // Draw Custom Background Image with Parallax Effect
+            if (bgImgLoaded) {
+                const parallaxX = -(cameraX * 0.3) % canvas.width;
+                ctx.drawImage(bgImg, parallaxX, 0, canvas.width, canvas.height);
+                ctx.drawImage(bgImg, parallaxX + canvas.width, 0, canvas.width, canvas.height);
+            } else {
+                const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                grad.addColorStop(0, theme.bg1);
+                grad.addColorStop(1, theme.bg2);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Parallax Distant Mountains/Buildings
+                ctx.fillStyle = "rgba(255, 255, 255, 0.05)";
+                for (let i = 0; i < 10; i++) {
+                    const bx = (i * 300 - cameraX * 0.3) % (worldWidth / 2);
+                    ctx.fillRect(bx, groundY - 180, 180, 180);
+                }
+            }
+
+            // Draw Ground Surface
+            ctx.fillStyle = theme.ground;
+            ctx.fillRect(0, groundY, canvas.width, 120);
+
+            // Ground Accent Top Line
+            ctx.fillStyle = "#10B981";
+            ctx.fillRect(0, groundY, canvas.width, 4);
+
+            // Draw Digital Terminals
+            terminals.forEach(t => {
+                const screenX = t.x - cameraX;
+                if (screenX > -100 && screenX < canvas.width + 100) {
+                    ctx.fillStyle = t.solved ? "#10B981" : "#F59E0B";
+                    ctx.fillRect(screenX, t.y, t.w, t.h);
+
+                    // Terminal Screen
+                    ctx.fillStyle = "#020617";
+                    ctx.fillRect(screenX + 5, t.y + 10, t.w - 10, 30);
+                    ctx.fillStyle = t.solved ? "#34D399" : "#FBBF24";
+                    ctx.font = "10px 'Press Start 2P'";
+                    ctx.fillText(t.solved ? "OK" : "QUIZ", screenX + 10, t.y + 30);
+                }
+            });
+
+            // Draw Pickups
+            pickups.forEach(p => {
+                const screenX = p.x - cameraX;
+                ctx.fillStyle = p.type === 'medkit' ? '#EF4444' : '#F59E0B';
+                ctx.fillRect(screenX, p.y, 25, 25);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = "12px sans-serif";
+                ctx.fillText(p.type === 'medkit' ? '+' : 'A', screenX + 8, p.y + 18);
+            });
+
+            // Draw Hero Sprite (Procedural Metal Slug Pixel Hero)
+            if (!Hero.isHit || Math.floor(Date.now() / 100) % 2 === 0) {
+                const hx = Hero.x - cameraX;
+                const hy = Hero.y;
+
+                // Body Armor
+                ctx.fillStyle = "#10B981";
+                ctx.fillRect(hx + 8, hy + 20, 24, 25);
+
+                // Head
+                ctx.fillStyle = "#FDBA74";
+                ctx.fillRect(hx + 10, hy + 2, 20, 18);
+
+                // Red Headband
+                ctx.fillStyle = "#EF4444";
+                ctx.fillRect(hx + 8, hy + 5, 24, 5);
+
+                // Legs / Walking animation
+                ctx.fillStyle = "#1E293B";
+                const legOffset = Math.sin(Hero.animFrame * Math.PI / 2) * 6;
+                ctx.fillRect(hx + 10 + legOffset, hy + 45, 8, 15);
+                ctx.fillRect(hx + 22 - legOffset, hy + 45, 8, 15);
+
+                // Gun
+                ctx.fillStyle = "#64748B";
+                const gunX = Hero.dir === 1 ? hx + 24 : hx - 10;
+                ctx.fillRect(gunX, hy + 25, 24, 8);
+            }
+
+            // Draw Enemies
+            enemies.forEach(e => {
+                const ex = e.x - cameraX;
+                if (ex > -150 && ex < canvas.width + 150) {
+                    if (e.type === 'soldier') {
+                        ctx.fillStyle = "#DC2626";
+                        ctx.fillRect(ex, e.y, e.w, e.h);
+                        ctx.fillStyle = "#000";
+                        ctx.fillRect(ex + 5, e.y + 10, 30, 10);
+                    } else if (e.type === 'drone') {
+                        ctx.fillStyle = "#0284C7";
+                        ctx.beginPath();
+                        ctx.arc(ex + e.w/2, e.y + e.h/2, 20, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else if (e.type === 'tank' || e.type === 'boss') {
+                        ctx.fillStyle = e.type === 'boss' ? "#7C3AED" : "#475569";
+                        ctx.fillRect(ex, e.y, e.w, e.h);
+                        // Health Bar above Boss
+                        ctx.fillStyle = "#000";
+                        ctx.fillRect(ex, e.y - 15, e.w, 8);
+                        ctx.fillStyle = "#EF4444";
+                        ctx.fillRect(ex, e.y - 15, (e.hp / e.maxHp) * e.w, 8);
+                    }
+                }
+            });
+
+            // Draw Bullets
+            bullets.forEach(b => {
+                const bx = b.x - cameraX;
+                ctx.fillStyle = b.color;
+                ctx.beginPath();
+                ctx.arc(bx, b.y, b.radius, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Draw Bombs
+            bombs.forEach(bm => {
+                const bmx = bm.x - cameraX;
+                ctx.fillStyle = "#EF4444";
+                ctx.beginPath();
+                ctx.arc(bmx, bm.y, bm.radius, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Draw Particles
+            particles.forEach(pt => {
+                const ptx = pt.x - cameraX;
+                ctx.fillStyle = pt.color;
+                ctx.globalAlpha = Math.max(0, pt.life);
+                ctx.fillRect(ptx, pt.y, pt.radius, pt.radius);
+                ctx.globalAlpha = 1.0;
+            });
+        }
+
+        function gameLoop() {
+            updatePhysics();
+            renderCanvas();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function showModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function openPlayerForm() {
+            showModal('player-form-modal');
+        }
+
+        function startNewGameSession() {
+            const name = document.getElementById('player-name').value.trim();
+            const pClass = document.getElementById('player-class').value.trim();
+            const school = document.getElementById('player-school').value.trim();
+
+            if (!name || !pClass || !school) return;
+
+            AudioEngine.playBGM();
+
+            GameState.playerName = name;
+            GameState.playerClass = pClass;
+            GameState.playerSchool = school;
+            GameState.currentLevel = 1;
+            GameState.score = 0;
+            GameState.hp = 100;
+            GameState.correctCount = 0;
+            GameState.wrongCount = 0;
+            GameState.startTime = Date.now();
+            GameState.isPlaying = true;
+
+            closeModal('player-form-modal');
+            document.getElementById('start-menu-screen').classList.add('hidden');
+            document.getElementById('game-hud').classList.remove('hidden');
+
+            initLevelEntities(1);
+        }
+
+        function toggleBGMUI() {
+            const isPlaying = AudioEngine.toggleBGM();
+            const icon = document.getElementById('bgm-icon');
+            if (icon) {
+                if (isPlaying) {
+                    icon.className = "fa-solid fa-music text-amber-400";
+                } else {
+                    icon.className = "fa-solid fa-volume-xmark text-slate-500";
+                }
+            }
+        }
+
+        // Enable BGM on first user click anywhere on screen
+        window.addEventListener('click', () => {
+            AudioEngine.init();
+            if (GameState.isPlaying && !AudioEngine.bgmMuted) {
+                AudioEngine.playBGM();
+            }
+        }, { once: true });
+
+        function updateHUD() {
+            document.getElementById('hud-player-name').innerText = GameState.playerName;
+            document.getElementById('hud-hp-text').innerText = `${GameState.hp} HP`;
+            document.getElementById('hud-hp-bar').style.width = `${Math.max(0, GameState.hp)}%`;
+            document.getElementById('hud-weapon-name').innerHTML = `<i class="fa-solid fa-gun mr-1"></i> ${GameState.weapon}`;
+            document.getElementById('hud-bomb-count').innerHTML = `<i class="fa-solid fa-bomb mr-1"></i> ${GameState.bombs}`;
+            document.getElementById('hud-score').innerText = String(GameState.score).padStart(5, '0');
+            
+            const theme = LEVEL_THEMES[GameState.currentLevel];
+            document.getElementById('hud-level-title').innerText = `LEVEL ${GameState.currentLevel}: ${theme.name}`;
+            document.getElementById('hud-quiz-progress').innerText = `${GameState.solvedTerminals.length}/10`;
+        }
+
+        function togglePauseGame() {
+            GameState.isPaused = !GameState.isPaused;
+            if(GameState.isPaused) {
+                alert("GAME DIPAUSKAN. Klik OK untuk melanjutkan.");
+                GameState.isPaused = false;
+            }
+        }
+
+        function triggerQuizModal(terminalId) {
+            GameState.isPaused = true;
+            GameState.activeQuizIndex = terminalId;
+            GameState.selectedOption = null;
+
+            const quizData = QUESTION_BANK[GameState.currentLevel][terminalId];
+
+            document.getElementById('quiz-level-indicator').innerText = `LEVEL ${GameState.currentLevel} - SOAL #${terminalId + 1}`;
+            document.getElementById('quiz-hp-display').innerText = `${GameState.hp}`;
+            document.getElementById('quiz-question-text').innerText = quizData.q;
+
+            const container = document.getElementById('quiz-options-container');
+            container.innerHTML = '';
+
+            quizData.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full p-3.5 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-left text-xs sm:text-sm font-semibold transition flex items-center gap-3";
+                btn.innerHTML = `<span class="w-6 h-6 rounded-full bg-slate-900 flex items-center justify-center font-pixel text-[10px] text-amber-400 border border-slate-700">${String.fromCharCode(65 + idx)}</span> <span>${optText.substring(3)}</span>`;
+                btn.onclick = () => selectQuizOption(idx, btn);
+                container.appendChild(btn);
+            });
+
+            const fb = document.getElementById('quiz-feedback-box');
+            fb.className = "hidden p-3 rounded-xl text-center text-xs sm:text-sm font-semibold mb-2";
+
+            const submitBtn = document.getElementById('quiz-submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.className = "py-3 px-8 rounded-xl font-pixel text-xs bg-slate-700 text-slate-400 cursor-not-allowed transition";
+
+            showModal('quiz-modal');
+        }
+
+        function selectQuizOption(index, btnElem) {
+            GameState.selectedOption = index;
+            const container = document.getElementById('quiz-options-container');
+            Array.from(container.children).forEach(child => {
+                child.classList.remove('border-emerald-500', 'bg-emerald-950/60', 'text-emerald-300');
+            });
+            btnElem.classList.add('border-emerald-500', 'bg-emerald-950/60', 'text-emerald-300');
+
+            const submitBtn = document.getElementById('quiz-submit-btn');
+            submitBtn.disabled = false;
+            submitBtn.className = "py-3 px-8 rounded-xl font-pixel text-xs bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg border-b-4 border-emerald-800 transition active:translate-y-1 cursor-pointer";
+        }
+
+        function submitQuizAnswer() {
+            if (GameState.selectedOption === null) return;
+
+            const quizData = QUESTION_BANK[GameState.currentLevel][GameState.activeQuizIndex];
+            const isCorrect = (GameState.selectedOption === quizData.correct);
+            const fb = document.getElementById('quiz-feedback-box');
+
+            if (isCorrect) {
+                AudioEngine.playQuizCorrect();
+                fb.className = "p-3 rounded-xl text-center text-xs sm:text-sm font-bold mb-2 bg-emerald-950/80 border border-emerald-500 text-emerald-300";
+                fb.innerText = "✓ JAWABAN BENAR! Terminal berhasil diretas (+100 SKOR)";
+                GameState.score += 100;
+                GameState.correctCount++;
+
+                if (!GameState.solvedTerminals.includes(GameState.activeQuizIndex)) {
+                    GameState.solvedTerminals.push(GameState.activeQuizIndex);
+                    terminals[GameState.activeQuizIndex].solved = true;
+                }
+
+                setTimeout(() => {
+                    closeModal('quiz-modal');
+                    GameState.isPaused = false;
+                    updateHUD();
+
+                    // Check if Level Completed (All 10 solved)
+                    if (GameState.solvedTerminals.length >= 10) {
+                        advanceToNextLevel();
+                    }
+                }, 1200);
+
+            } else {
+                AudioEngine.playQuizWrong();
+                fb.className = "p-3 rounded-xl text-center text-xs sm:text-sm font-bold mb-2 bg-red-950/80 border border-red-500 text-red-300";
+                fb.innerText = "✕ JAWABAN SALAH! HP Berkurang -20. Coba lagi!";
+                GameState.score = Math.max(0, GameState.score - 20);
+                GameState.hp = Math.max(0, GameState.hp - 20);
+                GameState.wrongCount++;
+                document.getElementById('quiz-hp-display').innerText = `${GameState.hp}`;
+
+                if (GameState.hp <= 0) {
+                    setTimeout(() => {
+                        closeModal('quiz-modal');
+                        alert("HP HABIS! Mengulang level...");
+                        initLevelEntities(GameState.currentLevel);
+                        GameState.hp = 100;
+                        GameState.isPaused = false;
+                        updateHUD();
+                    }, 1500);
+                }
+            }
+            fb.classList.remove('hidden');
+        }
+
+        function advanceToNextLevel() {
+            if (GameState.currentLevel < 5) {
+                GameState.currentLevel++;
+                alert(`SELAMAT! Anda menyelesaikan Level ${GameState.currentLevel - 1}. Menuju Level ${GameState.currentLevel}!`);
+                initLevelEntities(GameState.currentLevel);
+            } else {
+                // Game Completed! Save King Cutscene
+                triggerVictoryEnding();
+            }
+        }
+
+        function triggerVictoryEnding() {
+            GameState.isPlaying = false;
+            GameState.gameTime = Math.round((Date.now() - GameState.startTime) / 1000);
+
+            const percentage = Math.round((GameState.correctCount / 50) * 100);
+            let grade = 'E';
+            if (percentage >= 90) grade = 'A';
+            else if (percentage >= 80) grade = 'B';
+            else if (percentage >= 70) grade = 'C';
+            else if (percentage >= 60) grade = 'D';
+
+            const record = {
+                nama: GameState.playerName,
+                kelas: GameState.playerClass,
+                sekolah: GameState.playerSchool,
+                level: 5,
+                benar: GameState.correctCount,
+                salah: GameState.wrongCount,
+                nilai: GameState.score,
+                persentase: percentage + '%',
+                waktu: GameState.gameTime + 's',
+                grade: grade,
+                status: percentage >= 70 ? 'LULUS' : 'BELUM LULUS'
+            };
+
+            saveScoreToStorage(record);
+
+            document.getElementById('end-score').innerText = GameState.score;
+            document.getElementById('end-grade').innerText = grade;
+            document.getElementById('end-correct').innerText = `${GameState.correctCount}/${GameState.wrongCount}`;
+            document.getElementById('end-status').innerText = record.status;
+
+            showModal('cutscene-modal');
+        }
+
+        function restartToMainMenu() {
+            closeModal('cutscene-modal');
+            document.getElementById('game-hud').classList.add('hidden');
+            document.getElementById('start-menu-screen').classList.remove('hidden');
+        }
+
+        function renderScoreTable() {
+            const tbody = document.getElementById('score-table-body');
+            tbody.innerHTML = '';
+
+            if (GameState.history.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center p-4 text-slate-500 font-pixel text-xs">Belum ada data nilai tersimpan.</td></tr>`;
+                return;
+            }
+
+            GameState.history.forEach(rec => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-800/50 transition";
+                tr.innerHTML = `
+                    <td class="p-3 font-semibold text-slate-200">${rec.nama}</td>
+                    <td class="p-3">${rec.kelas}</td>
+                    <td class="p-3">${rec.sekolah}</td>
+                    <td class="p-3 text-center font-pixel text-amber-400">${rec.level}</td>
+                    <td class="p-3 text-center"><span class="text-emerald-400 font-bold">${rec.benar}</span> / <span class="text-red-400 font-bold">${rec.salah}</span></td>
+                    <td class="p-3 text-center font-pixel text-emerald-400">${rec.nilai}</td>
+                    <td class="p-3 text-center font-pixel font-bold ${rec.grade==='A'||rec.grade==='B'?'text-emerald-400':'text-amber-400'}">${rec.grade}</td>
+                    <td class="p-3 text-center"><span class="px-2 py-1 rounded text-[10px] font-pixel ${rec.status==='LULUS'?'bg-emerald-950 text-emerald-300 border border-emerald-500':'bg-red-950 text-red-300 border border-red-500'}">${rec.status}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function exportToExcel() {
+            if (GameState.history.length === 0) {
+                alert("Tidak ada data untuk diekspor!");
+                return;
+            }
+
+            const dataToExport = GameState.history.map(r => ({
+                "Nama": r.nama,
+                "Kelas": r.kelas,
+                "Sekolah": r.sekolah,
+                "Level Terakhir": r.level,
+                "Jumlah Benar": r.benar,
+                "Jumlah Salah": r.salah,
+                "Nilai Akhir": r.nilai,
+                "Persentase": r.persentase,
+                "Waktu Bermain": r.waktu,
+                "Grade": r.grade,
+                "Status": r.status
+            }));
+
+            const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Rekap Nilai Argument Hero");
+            XLSX.writeFile(workbook, "Rekap_Nilai_Argument_Hero.xlsx");
+        }
+
+        function clearScoreHistory() {
+            if (confirm("Apakah Anda yakin ingin menghapus seluruh histori nilai?")) {
+                GameState.history = [];
+                localStorage.removeItem('argument_hero_scores');
+                renderScoreTable();
+            }
+        }
+
+        window.onload = function() {
+            gameLoop();
+        };
+    </script>
+</body>
+</html>
